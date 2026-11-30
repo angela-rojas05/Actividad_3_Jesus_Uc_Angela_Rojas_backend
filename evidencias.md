@@ -29,7 +29,10 @@ y `test_conjunto_de_visualizacion_coincide_con_lo_esperado` (los 30 puntos de no
 
 ---
 
-Cada captura va en `evidencias/` con el nombre indicado; al guardarla con ese nombre aparece aquí.
+Capturas tomadas el 30 de noviembre de 2026 con Microsoft Edge (1440 px de ancho) contra el API
+local, con los datos recién restaurados. En las de GraphiQL el token va en la pestaña **Headers**
+(`Authorization: Bearer …`); la captura muestra la pestaña **Variables** para no publicar un token
+vigente.
 
 ## G01 — Banco del 26 al 30 de octubre
 Ana → **Gráficas › Por cuenta** → Desde 26/10/2026, Hasta 30/10/2026 → cuenta **Banco**.
@@ -67,6 +70,7 @@ período (un solo selector para todo).
 
 ![G05 antes](evidencias/G05a_periodo_26_30.png)
 ![G05 después](evidencias/G05b_periodo_26_28.png)
+![G05 resumen financiero con el mismo período](evidencias/G05c_resumen_26_28.png)
 
 ## G06 — Comparar cuentas
 **Por cuenta**, segunda gráfica: barras horizontales de saldo inicial y final por cuenta (orden por
@@ -106,6 +110,10 @@ fecha 30/10/2026 → Guardar. La gráfica se vuelve a consultar sola: aparece un
 
 ![G10 Antes](evidencias/G10a_antes.png)
 ![G10 Después](evidencias/G10b_despues.png)
+
+Las gráficas de G10 sí cambian solas: después de Guardar, el dashboard vuelve a consultar la vista
+abierta (el mensaje verde dice el id del movimiento). La comparación también se mueve: la suma de
+cierres pasa a 2,100.00.
 
 ## Gráficas con el conjunto de visualización (para el reporte)
 Entrar con `gabriela@actividad15.com`, período 01/11/2026 – 30/11/2026.

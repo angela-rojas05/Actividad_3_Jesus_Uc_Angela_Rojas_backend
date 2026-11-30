@@ -190,8 +190,11 @@ function configuracionMovimientos(serie, titulo, etiquetaSaldo) {
     // negativo queda debajo de la línea del cero (marcada más gruesa).
     y: {
       beginAtZero: true,
+      // Sin movimientos todo vale 0: se da una escala de 0 a 1,000 para que el eje
+      // no muestre marcas fraccionarias redondeadas ("1, 1, 0, 0").
+      suggestedMax: serie.points.every((p) => esCero(p.balance)) && sinMovimientos(serie) ? 1000 : undefined,
       title: { display: true, text: "Importe (MXN)", font: { size: 15, weight: "bold" } },
-      ticks: { font: { size: 14 }, callback: ticksMXN },
+      ticks: { font: { size: 14 }, callback: ticksMXN, precision: 0 },
       grid: {
         color: (ctx) => (ctx.tick && ctx.tick.value === 0 ? COLOR.cero : COLOR.rejilla),
         lineWidth: (ctx) => (ctx.tick && ctx.tick.value === 0 ? 2 : 1),
