@@ -17,8 +17,8 @@ from app.seed import (
 )
 
 
-# Cliente del dashboard financiero (Unidad III, Actividad 1): carpeta
-# `dashboard/` en la raíz del repositorio, junto a la carpeta del backend.
+# Cliente web (dashboard financiero, gráficas y administración): carpeta
+# `dashboard/` en la raíz del repositorio, junto a `ingresos/` (este backend).
 DASHBOARD_DIR = Path(__file__).resolve().parents[2] / "dashboard"
 
 CORS_ORIGINS_DESARROLLO = (
@@ -45,7 +45,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Actividad 6 - Control de acceso según el rol",
+    title="Sistema General de Ingresos",
 
     description=(
         "Gestión de empresas, usuarios, cuentas, conceptos "
@@ -85,7 +85,7 @@ app.include_router(
 @app.get("/")
 def root():
     return {
-        "message": "Actividad 5 - Gestión financiera funcionando",
+        "message": "Sistema General de Ingresos funcionando",
         "graphql": "/graphql",
         "dashboard": "/dashboard/"
     }

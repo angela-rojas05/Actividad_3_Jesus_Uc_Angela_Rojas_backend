@@ -22,7 +22,7 @@ from app.models import (  # noqa: E402
     RolePermissionModel,
 )
 
-SALIDA = RAIZ / "variables"
+SALIDA = RAIZ.parent / "variables"  # variables/ está en la raíz del repositorio
 IDS = json.loads((RAIZ / "scripts" / "ids_demo_a7.json").read_text("utf-8"))
 
 PERIODO = {"from": "2026-10-26", "to": "2026-10-30"}
@@ -33,7 +33,7 @@ def escribir(nombre, datos):
     ruta = SALIDA / f"{nombre}.json"
     ruta.write_text(json.dumps(datos, indent=2, ensure_ascii=False) + "\n",
                     encoding="utf-8")
-    print(f"escrito: {ruta.relative_to(RAIZ)}")
+    print(f"escrito: {ruta.relative_to(RAIZ.parent)}")
 
 
 def movimiento(cuenta, concepto, tipo, monto, fecha=None):

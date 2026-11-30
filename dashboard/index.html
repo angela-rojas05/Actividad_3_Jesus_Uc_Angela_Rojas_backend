@@ -58,6 +58,9 @@
       <nav id="menu" class="menu" aria-label="Secciones">
         <p class="menu-grupo" data-grupo="financiero">Financiero</p>
         <a href="#/financiero" data-seccion="financiero">Resumen financiero</a>
+        <p class="menu-grupo" data-grupo="graficas">Gráficas</p>
+        <a href="#/graficas/cuenta" data-seccion="graficas-cuenta">Por cuenta</a>
+        <a href="#/graficas/empresa" data-seccion="graficas-empresa">Empresa</a>
         <p class="menu-grupo" data-grupo="admin">Administración</p>
         <a href="#/admin/usuarios" data-seccion="usuarios">Usuarios</a>
         <a href="#/admin/cuentas" data-seccion="cuentas">Cuentas</a>
@@ -67,10 +70,10 @@
 
       <main class="contenido">
 
-        <!-- ============ DASHBOARD FINANCIERO (actividad 1) ============ -->
-        <section id="sec-financiero" class="seccion" hidden>
-
-          <!-- Bloque 2: controles de período -->
+        <!-- ===== PERÍODO COMPARTIDO: resumen financiero y gráficas ===== -->
+        <!-- Un solo selector de fechas alimenta indicadores, tablas y gráficas. -->
+        <div id="barra-periodo" class="barra-periodo" hidden>
+          <!-- Controles de período -->
           <form id="form-periodo" class="controles" novalidate>
             <div class="campo">
               <label for="fecha-desde">Desde</label>
@@ -121,6 +124,10 @@
               <button type="button" class="btn-secundario" data-cerrar="mov-form">Cancelar</button>
             </div>
           </form>
+        </div>
+
+        <!-- ============ DASHBOARD FINANCIERO (actividad 1) ============ -->
+        <section id="sec-financiero" class="seccion" hidden>
 
           <div id="resultados" hidden>
 
@@ -198,6 +205,80 @@
               </div>
             </section>
 
+          </div>
+        </section>
+
+        <!-- ============ GRÁFICAS POR CUENTA (actividad 4, tema 3.1) ============ -->
+        <section id="sec-graficas-cuenta" class="seccion" hidden>
+          <div class="seccion-titulo">
+            <h2 class="titulo-pantalla">Gráficas por cuenta</h2>
+            <p class="pregunta">¿Cómo se movió cada cuenta durante el período?</p>
+          </div>
+
+          <div class="barra barra-grafica">
+            <div class="campo">
+              <label for="gc-cuenta">Cuenta</label>
+              <select id="gc-cuenta"></select>
+            </div>
+            <p class="nota">Las cuentas salen de <code>accounts</code> de la empresa de la sesión.</p>
+          </div>
+
+          <p id="gc-aviso" class="aviso" role="alert" hidden></p>
+
+          <div id="gc-resultados" class="graficas" hidden>
+            <article class="panel-grafica">
+              <div id="gc-resumen" class="resumen-grafica"></div>
+              <p id="gc-vacio" class="vacio" hidden></p>
+              <div class="lienzo"><canvas id="gc-canvas-movimientos"
+                   aria-label="Ingresos, egresos y saldo acumulado por día de la cuenta"
+                   role="img"></canvas></div>
+              <p id="gc-cuadre" class="cuadre"></p>
+            </article>
+
+            <article class="panel-grafica">
+              <div class="lienzo lienzo-comparacion" id="gc-lienzo-comparacion"><canvas
+                   id="gc-canvas-comparacion" role="img"
+                   aria-label="Saldo inicial y saldo final de cada cuenta"></canvas></div>
+              <p id="gc-cuadre-comparacion" class="cuadre"></p>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============ GRÁFICAS DE LA EMPRESA (actividad 4, tema 3.2) ============ -->
+        <section id="sec-graficas-empresa" class="seccion" hidden>
+          <div class="seccion-titulo">
+            <h2 class="titulo-pantalla">Gráficas de la empresa</h2>
+            <p class="pregunta">¿Cómo se comportó la empresa en conjunto?</p>
+          </div>
+
+          <p id="ge-aviso" class="aviso" role="alert" hidden></p>
+
+          <div id="ge-resultados" class="graficas" hidden>
+            <!-- Indicadores de la actividad 1: la gráfica explica estos números -->
+            <div class="tarjetas tarjetas-siete">
+              <article class="tarjeta"><h3>Saldo inicial</h3><p id="ge-inicial" class="importe">—</p>
+                <span class="tarjeta-nota">openingBalance</span></article>
+              <article class="tarjeta"><h3>Ingresos</h3><p id="ge-ingresos" class="importe">—</p>
+                <span class="tarjeta-nota">totalIncome</span></article>
+              <article class="tarjeta"><h3>Egresos</h3><p id="ge-egresos" class="importe">—</p>
+                <span class="tarjeta-nota">totalExpense</span></article>
+              <article class="tarjeta"><h3>Profit</h3><p id="ge-profit" class="importe">—</p>
+                <span class="tarjeta-nota">profit</span></article>
+              <article id="ge-tarjeta-final" class="tarjeta tarjeta-final"><h3>Saldo final</h3>
+                <p id="ge-final" class="importe">—</p><span class="tarjeta-nota">closingBalance</span></article>
+              <article id="ge-tarjeta-estado" class="tarjeta"><h3>Estado general</h3>
+                <p id="ge-estado" class="importe">—</p><span class="tarjeta-nota">isInRed</span></article>
+              <article id="ge-tarjeta-rojo" class="tarjeta"><h3>Cuentas en rojo</h3>
+                <p id="ge-rojo" class="importe">—</p>
+                <span id="ge-rojo-nombres" class="tarjeta-nota">accountsInRed</span></article>
+            </div>
+
+            <article class="panel-grafica">
+              <p id="ge-vacio" class="vacio" hidden></p>
+              <div class="lienzo"><canvas id="ge-canvas-movimientos" role="img"
+                   aria-label="Ingresos, egresos y saldo general acumulado por día"></canvas></div>
+              <p id="ge-cuadre" class="cuadre"></p>
+            </article>
           </div>
         </section>
 
@@ -484,6 +565,9 @@
     </div>
   </div>
 
+  <!-- Chart.js solo dibuja: los puntos ya vienen calculados por el API. -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="graficas.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

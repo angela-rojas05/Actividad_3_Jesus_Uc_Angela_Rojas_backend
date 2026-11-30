@@ -1,3 +1,7 @@
+# Nombre fijo del proyecto: conserva el contenedor y el volumen que se crearon
+# cuando el backend estaba en la carpeta Actividad_5_Jesus_Uc/.
+name: actividad_5_jesus_uc
+
 services:
   db:
     image: mysql:8.4

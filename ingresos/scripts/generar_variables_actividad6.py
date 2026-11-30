@@ -18,7 +18,7 @@ sys.path.insert(0, str(RAIZ))
 from app.database import SessionLocal  # noqa: E402
 from app.models import RoleModel  # noqa: E402
 
-SALIDA = RAIZ / "variables"
+SALIDA = RAIZ.parent / "variables"  # variables/ está en la raíz del repositorio
 IDS = json.loads((RAIZ / "scripts" / "ids_demo.json").read_text("utf-8"))
 
 
@@ -27,7 +27,7 @@ def escribir(nombre, datos):
     ruta = SALIDA / f"{nombre}.json"
     ruta.write_text(json.dumps(datos, indent=2, ensure_ascii=False) + "\n",
                     encoding="utf-8")
-    print(f"escrito: {ruta.relative_to(RAIZ)}")
+    print(f"escrito: {ruta.relative_to(RAIZ.parent)}")
 
 
 def main():

@@ -724,3 +724,61 @@ td > .etiqueta-inactiva { margin-left: 0; }
   .resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .btn-derecha { margin-left: 0; width: 100%; }
 }
+
+/* ---------------- Gráficas (Unidad III, actividad 4) ---------------- */
+
+/* Período compartido por el resumen financiero y las gráficas. */
+.barra-periodo { margin-bottom: 0.5rem; }
+
+.barra-grafica { align-items: flex-end; margin-bottom: 1rem; }
+.barra-grafica .campo { width: min(340px, 100%); }
+.barra-grafica .nota { margin: 0 0 0.6rem; }
+
+.graficas { display: grid; gap: 1.25rem; }
+.graficas.cargando { opacity: 0.45; }
+
+.panel-grafica {
+  padding: 1.1rem 1.25rem 1rem;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: var(--superficie);
+  min-width: 0;
+}
+
+/* Alto fijo: legible al proyectar en clase. */
+.lienzo { position: relative; height: 460px; }
+.lienzo-comparacion { height: 360px; }
+
+.resumen-grafica {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.6rem;
+  margin-bottom: 0.9rem;
+}
+.dato { display: flex; flex-direction: column; }
+.dato span { font-size: 0.85rem; font-weight: 600; color: var(--texto-suave); }
+.dato strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.dato-ingreso strong { color: #0b7a75; }
+.dato-egreso strong { color: #b13a0b; }
+.dato-rojo strong { color: var(--rojo); }
+.etiqueta-grande { font-size: 0.9rem; padding: 0.3rem 0.7rem; }
+
+/* Comprobación visible: el último punto contra el balance del mismo período. */
+.cuadre {
+  margin-top: 0.75rem;
+  font-size: 0.95rem;
+  color: var(--texto-suave);
+  font-variant-numeric: tabular-nums;
+}
+.cuadre-ok { color: var(--verde); }
+.cuadre-mal { color: var(--rojo); }
+
+.tarjetas-siete { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.tarjeta.en-rojo { border-top: 4px solid var(--rojo); background: var(--rojo-fondo); }
+.tarjeta.en-rojo .importe { color: var(--rojo); }
+
+@media (max-width: 600px) {
+  .lienzo { height: 360px; }
+  .panel-grafica { padding: 0.8rem; }
+}

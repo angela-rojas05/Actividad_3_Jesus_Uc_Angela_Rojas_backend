@@ -28,7 +28,7 @@ from app.database import SessionLocal  # noqa: E402
 from app.financial_models import Account, AccountConcept, Concept, Transaction  # noqa: E402
 from app.models import CompanyUser, User  # noqa: E402
 
-SALIDA = ROOT / "variables"
+SALIDA = ROOT.parent / "variables"  # variables/ está en la raíz del repositorio
 
 # Cómo se ven las cuentas de la demo en la pantalla Cuentas (figura 11).
 CUENTAS_FIGURA = {
@@ -44,7 +44,7 @@ def escribir(nombre, datos):
     SALIDA.mkdir(exist_ok=True)
     ruta = SALIDA / f"{nombre}.json"
     ruta.write_text(json.dumps(datos, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return ruta.relative_to(ROOT)
+    return ruta.relative_to(ROOT.parent)
 
 
 def con_movimientos(db, columna, ids):

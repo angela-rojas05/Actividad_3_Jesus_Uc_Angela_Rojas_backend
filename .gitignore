@@ -1,1 +1,28 @@
+# Python
 .venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Configuración local y secretos (usar ingresos/.env.example como plantilla)
+.env
+
+# Editores y herramientas locales
+.idea/
+.vscode/
+.claude/
+
+# Generados por los scripts de demostración (IDs locales de MySQL)
+ingresos/scripts/ids_demo.json
+ingresos/scripts/ids_demo_a7.json
+ingresos/scripts/ids_demo_u3a4.json
+
+# Varios
+*.log
+*.zip
+node_modules/
+
+# Binario del laboratorio EDA (no se versiona)
+eda_laboratorio/eda
+eda_laboratorio/eda.exe

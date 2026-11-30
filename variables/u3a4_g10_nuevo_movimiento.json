@@ -1,0 +1,11 @@
+{
+  "input": {
+    "accountId": "18",
+    "conceptId": "8",
+    "transactionType": "INCOME",
+    "amount": "500.00",
+    "transactionDate": "2026-10-30T12:00:00Z",
+    "shortDescription": "Cobro extra (caso G10)",
+    "idempotencyKey": "u3a4-g10-ingreso-500"
+  }
+}

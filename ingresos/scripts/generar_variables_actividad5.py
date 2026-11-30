@@ -13,7 +13,7 @@ import requests
 
 URL = "http://127.0.0.1:8000/graphql"
 RAIZ = Path(__file__).resolve().parent.parent
-SALIDA = RAIZ / "variables"
+SALIDA = RAIZ.parent / "variables"  # variables/ está en la raíz del repositorio
 
 S0 = ["accounts.read", "concepts.read", "transactions.read", "transactions.write"]
 
@@ -46,7 +46,7 @@ def escribir(nombre, datos):
     ruta = SALIDA / f"{nombre}.json"
     ruta.write_text(json.dumps(datos, indent=2, ensure_ascii=False) + "\n",
                     encoding="utf-8")
-    print(f"escrito: {ruta.relative_to(RAIZ)}")
+    print(f"escrito: {ruta.relative_to(RAIZ.parent)}")
 
 
 def main():

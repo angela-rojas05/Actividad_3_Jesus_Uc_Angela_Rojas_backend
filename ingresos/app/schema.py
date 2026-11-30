@@ -33,6 +33,7 @@ from app.financial_models import (
 )
 from app.access import leer_actor, validar_acceso
 from app.balances import MONEDA, calcular_balances
+from app.series import CuentaNoDisponible, serie_de_cuenta, serie_de_empresa
 from app.role_config import (
     PermissionResource,
     SetRolePermissionsInput,
@@ -303,6 +304,52 @@ class GeneralBalanceType:
     is_in_red: bool
     accounts_in_red: int
     accounts: list[AccountBalanceType]
+
+
+@strawberry.type(name="FinancialPoint")
+class FinancialPointType:
+    """Un día del período: lo que entró, lo que salió y el saldo al cierre del día."""
+    date: date
+    total_income: Decimal
+    total_expense: Decimal
+    net: Decimal
+    balance: Decimal
+
+
+@strawberry.type(name="AccountFinancialSeries")
+class AccountFinancialSeriesType:
+    account_id: strawberry.ID
+    account_name: str
+    currency: str
+    from_date: date
+    to_date: date
+    opening_balance: Decimal
+    closing_balance: Decimal
+    points: list[FinancialPointType]
+
+
+@strawberry.type(name="CompanyFinancialSeries")
+class CompanyFinancialSeriesType:
+    company_id: strawberry.ID
+    currency: str
+    from_date: date
+    to_date: date
+    opening_balance: Decimal
+    closing_balance: Decimal
+    points: list[FinancialPointType]
+
+
+def points_to_type(serie) -> list[FinancialPointType]:
+    return [
+        FinancialPointType(
+            date=p.fecha,
+            total_income=p.ingresos,
+            total_expense=p.egresos,
+            net=p.neto,
+            balance=p.saldo,
+        )
+        for p in serie.puntos
+    ]
 
 
 def account_balance_to_type(balance) -> AccountBalanceType:
@@ -1166,6 +1213,70 @@ class Query:
                 is_in_red=cierre < 0,
                 accounts_in_red=sum(1 for b in balances if b.is_in_red),
                 accounts=[account_balance_to_type(b) for b in balances],
+            )
+
+    # -----------------------------------------------------
+    # SERIES PARA GRÁFICAS (Unidad III, Actividad 4)
+    # -----------------------------------------------------
+
+    @strawberry.field
+    def account_financial_series(
+        self,
+        info: strawberry.Info,
+        account_id: strawberry.ID,
+        from_date: date,
+        to_date: date,
+    ) -> AccountFinancialSeriesType:
+        with SessionLocal() as db:
+            actor_id = leer_actor(db, info)
+            validar_acceso(db, actor_id, "accounts.read")
+            actor = validar_acceso(db, actor_id, "transactions.read")
+
+            try:
+                id_cuenta = int(account_id)
+            except (TypeError, ValueError):
+                raise GraphQLError("Cuenta no disponible.")
+
+            # Cuenta ajena e inexistente responden igual: sin nombre ni importes.
+            try:
+                serie = serie_de_cuenta(
+                    db, actor.company_id, id_cuenta, from_date, to_date
+                )
+            except CuentaNoDisponible:
+                raise GraphQLError("Cuenta no disponible.")
+
+            return AccountFinancialSeriesType(
+                account_id=strawberry.ID(str(serie.account_id)),
+                account_name=serie.account_name,
+                currency=serie.currency,
+                from_date=serie.from_date,
+                to_date=serie.to_date,
+                opening_balance=serie.opening_balance,
+                closing_balance=serie.closing_balance,
+                points=points_to_type(serie),
+            )
+
+    @strawberry.field
+    def company_financial_series(
+        self,
+        info: strawberry.Info,
+        from_date: date,
+        to_date: date,
+    ) -> CompanyFinancialSeriesType:
+        with SessionLocal() as db:
+            actor_id = leer_actor(db, info)
+            validar_acceso(db, actor_id, "accounts.read")
+            actor = validar_acceso(db, actor_id, "transactions.read")
+
+            serie = serie_de_empresa(db, actor.company_id, from_date, to_date)
+            return CompanyFinancialSeriesType(
+                company_id=strawberry.ID(str(serie.company_id)),
+                currency=serie.currency,
+                from_date=serie.from_date,
+                to_date=serie.to_date,
+                opening_balance=serie.opening_balance,
+                closing_balance=serie.closing_balance,
+                points=points_to_type(serie),
             )
 
 

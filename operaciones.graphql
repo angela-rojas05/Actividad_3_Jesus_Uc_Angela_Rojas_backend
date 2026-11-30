@@ -332,3 +332,65 @@ mutation AsignarPuesto($input: AssignRoleInput!) {
     }
   }
 }
+
+# =========================================================
+# UNIDAD III, ACTIVIDAD 4 - Series financieras para las gráficas
+# Datos: cd ingresos && python scripts/preparar_demo_u3a4.py
+# Token en Headers: { "Authorization": "Bearer TOKEN" }.
+#   Control (26-30 oct): variables/u3a4_login_ana.json  (CONSULTA: u3a4_login_pedro_consulta.json)
+#   Visualización (1-30 nov): variables/u3a4_login_gabriela.json
+# La empresa sale del token; las dos queries exigen accounts.read y transactions.read.
+# =========================================================
+
+# Gráfica por cuenta (barras de ingresos/egresos + saldo acumulado) y el balance
+# de referencia del mismo período: el último punto debe ser closingBalance.
+#   G01 Banco  -> variables/u3a4_g01_banco.json   (termina en 1800.00)
+#   G02 Caja   -> variables/u3a4_g02_caja.json    (termina en -200.00, isInRed)
+#   G03 Ahorro -> variables/u3a4_g03_ahorro.json  (cinco días en 0.00)
+#   G09 cuenta de otra empresa -> variables/u3a4_g09_cuenta_ajena.json ("Cuenta no disponible.")
+query SerieCuenta($accountId: ID!, $fromDate: Date!, $toDate: Date!) {
+  accountFinancialSeries(accountId: $accountId, fromDate: $fromDate, toDate: $toDate) {
+    accountId
+    accountName
+    currency
+    fromDate
+    toDate
+    openingBalance
+    closingBalance
+    points { date totalIncome totalExpense net balance }
+  }
+  accountBalance(accountId: $accountId, fromDate: $fromDate, toDate: $toDate) {
+    openingBalance totalIncome totalExpense profit closingBalance isInRed
+  }
+}
+
+# Gráfica global + indicadores + comparación por cuenta (G04, G05, G06).
+#   G04 -> variables/u3a4_g04_empresa.json        (la línea termina en 1600.00)
+#   G05 -> variables/u3a4_g05_otro_periodo.json   (26-28 oct: termina en 2300.00)
+#   Noviembre -> variables/u3a4_viz_empresa_noviembre.json (con el login de Gabriela)
+query SerieEmpresa($fromDate: Date!, $toDate: Date!) {
+  companyFinancialSeries(fromDate: $fromDate, toDate: $toDate) {
+    companyId
+    currency
+    fromDate
+    toDate
+    openingBalance
+    closingBalance
+    points { date totalIncome totalExpense net balance }
+  }
+  generalBalance(fromDate: $fromDate, toDate: $toDate) {
+    openingBalance totalIncome totalExpense profit closingBalance isInRed accountsInRed
+    accounts { accountId accountName openingBalance closingBalance isInRed }
+  }
+}
+
+# G10: un ingreso nuevo de 500.00 en Banco el 30 de octubre.  Después, SerieCuenta
+# (G01) termina en 2300.00 y SerieEmpresa (G04) en 2100.00.  Restaurar con el script.
+#   Variables: variables/u3a4_g10_nuevo_movimiento.json
+# G07: con el token de Pedro (CONSULTA) esta mutación responde
+#   "El rol no tiene el permiso transactions.write".
+mutation NuevoMovimientoG10($input: CreateTransactionInput!) {
+  createTransaction(input: $input) {
+    id transactionType amount transactionDate
+  }
+}

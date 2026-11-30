@@ -8,6 +8,8 @@
  *   - Administrativo (Unidad III, actividad 2): usuarios, cuentas y conceptos.
  *   - Roles y permisos (Unidad III, actividad 3): la matriz rol × permiso y el
  *     selector de Rol en Usuarios (assignRole).
+ *   - Gráficas (Unidad III, actividad 4): por cuenta y de la empresa. Están en
+ *     graficas.js; comparten con el resumen financiero el mismo selector de período.
  *
  * Reglas:
  * - El backend es la única fuente de verdad. Cada tabla es una query, cada Guardar
@@ -248,6 +250,8 @@ const ORDEN_ACCION = ["read", "write"];
 // Permisos de lectura que hacen falta para dibujar cada ítem del menú.
 const PERMISOS_SECCION = {
   financiero: ["accounts.read", "transactions.read"],
+  "graficas-cuenta": ["accounts.read", "transactions.read"],
+  "graficas-empresa": ["accounts.read", "transactions.read"],
   usuarios: ["company.users.read"],
   cuentas: ["accounts.read"],
   conceptos: ["concepts.read"],
@@ -278,6 +282,8 @@ const ETIQUETA_CONCEPTO = { INCOME: "Ingreso", EXPENSE: "Egreso" };
 
 const SECCIONES = {
   financiero: { titulo: "Dashboard financiero", cargar: () => consultarIndicadores() },
+  "graficas-cuenta": { titulo: "Gráficas · Por cuenta", cargar: () => cargarGraficasCuenta() },
+  "graficas-empresa": { titulo: "Gráficas · Empresa", cargar: () => cargarGraficasEmpresa() },
   usuarios: { titulo: "Dashboard administrativo", cargar: () => cargarUsuarios() },
   cuentas: { titulo: "Dashboard administrativo", cargar: () => cargarCuentas() },
   conceptos: { titulo: "Dashboard administrativo", cargar: () => cargarConceptos() },
@@ -286,7 +292,11 @@ const SECCIONES = {
 
 const $ = (id) => document.getElementById(id);
 
+// Secciones que usan el período (Desde / Hasta): un solo selector para todas.
+const SECCIONES_CON_PERIODO = ["financiero", "graficas-cuenta", "graficas-empresa"];
+
 let consultaActual = 0; // descarta respuestas de consultas viejas del financiero
+let seccionActual = null; // sección visible: la que recarga el botón Actualizar
 let acceso = null; // resultado de myAccess
 const estado = {
   usuarios: [],
@@ -536,8 +546,10 @@ function mostrarLogin(mensaje) {
   $("login-email").focus();
 }
 
+// #/financiero -> financiero, #/admin/usuarios -> usuarios,
+// #/graficas/cuenta -> graficas-cuenta
 function seccionDelHash() {
-  const nombre = location.hash.replace(/^#\/(admin\/)?/, "");
+  const nombre = location.hash.replace(/^#\/(admin\/)?/, "").replace("/", "-");
   return SECCIONES[nombre] ? nombre : null;
 }
 
@@ -633,6 +645,7 @@ function aplicarPermisos() {
     enlace.hidden = !puedeVerSeccion(enlace.dataset.seccion);
   });
   $("menu").querySelector('[data-grupo="financiero"]').hidden = !puedeVerSeccion("financiero");
+  $("menu").querySelector('[data-grupo="graficas"]').hidden = !puedeVerSeccion("graficas-empresa");
   $("menu").querySelector('[data-grupo="admin"]').hidden = !["usuarios", "cuentas", "conceptos", "roles"]
     .some(puedeVerSeccion);
 
@@ -661,9 +674,13 @@ function mostrarSeccion(nombre) {
     else enlace.removeAttribute("aria-current");
   });
   $("titulo-app").textContent = seccion.titulo;
-  // Período y moneda solo tienen sentido en el financiero; en administración se cuentan personas.
-  $("periodo-consultado").hidden = nombre !== "financiero";
-  $("moneda-bloque").hidden = nombre !== "financiero";
+  seccionActual = nombre;
+  // Período y moneda solo tienen sentido en el financiero y las gráficas; en
+  // administración se cuentan personas.
+  const conPeriodo = SECCIONES_CON_PERIODO.includes(nombre);
+  $("barra-periodo").hidden = !conPeriodo;
+  $("periodo-consultado").hidden = !conPeriodo;
+  $("moneda-bloque").hidden = !conPeriodo;
   document.title = `${seccion.titulo} · Sistema General de Ingresos`;
   seccion.cargar();
 }
@@ -684,6 +701,8 @@ function cerrarSesion(mensaje) {
   matriz.guardado = new Map();
   matriz.borrador = null;
   matriz.consultaPreview += 1;
+  seccionActual = null;
+  limpiarGraficas();
   $("rol-preview").hidden = true;
   $("rol-tabla-contenedor").hidden = true;
   limpiarResultados();
@@ -752,6 +771,27 @@ function limpiarResultados() {
   $("periodo-consultado").textContent = "Período: sin consultar";
 }
 
+/*
+ * El período seleccionado (Desde / Hasta) es uno solo para el resumen y las
+ * gráficas. Devuelve { from, to } o { error } si las fechas no sirven.
+ */
+function leerPeriodo() {
+  const from = $("fecha-desde").value;
+  const to = $("fecha-hasta").value;
+  if (!from || !to) return { error: "Elige las dos fechas del período (Desde y Hasta)." };
+  if (from > to) {
+    return { error: 'La fecha "Desde" no puede ser posterior a la fecha "Hasta". Corrige el período.' };
+  }
+  return { from, to };
+}
+
+// Botón Actualizar o cambio de fecha: recarga la sección visible con el período.
+function actualizarPeriodo(evento) {
+  if (evento) evento.preventDefault();
+  const seccion = SECCIONES[seccionActual];
+  if (seccion && SECCIONES_CON_PERIODO.includes(seccionActual)) seccion.cargar();
+}
+
 function ponerCargando(activo) {
   $("estado-carga").hidden = !activo;
   $("btn-actualizar").disabled = activo;
@@ -767,23 +807,14 @@ async function consultarIndicadores(evento) {
     return;
   }
 
-  const from = $("fecha-desde").value;
-  const to = $("fecha-hasta").value;
-
   // Fechas inválidas: no se llama al API y no se dejan números del período anterior.
-  if (!from || !to) {
+  const periodo = leerPeriodo();
+  if (periodo.error) {
     limpiarResultados();
-    mostrarAviso($("dash-aviso"), "Elige las dos fechas del período (Desde y Hasta).");
+    mostrarAviso($("dash-aviso"), periodo.error);
     return;
   }
-  if (from > to) {
-    limpiarResultados();
-    mostrarAviso(
-      $("dash-aviso"),
-      'La fecha "Desde" no puede ser posterior a la fecha "Hasta". Corrige el período.'
-    );
-    return;
-  }
+  const { from, to } = periodo;
 
   const miConsulta = ++consultaActual;
   mostrarAviso($("dash-aviso"), "");
@@ -1904,7 +1935,7 @@ async function crearMovimiento(evento) {
       `Se registró el ${mov.transactionType === "INCOME" ? "ingreso" : "egreso"} de ` +
         `${formatoImporte(mov.amount)} MXN en ${cuenta.textContent} (movimiento ${mov.id}).`
     );
-    consultarIndicadores();
+    actualizarPeriodo(); // la tabla o la gráfica abierta se vuelve a consultar
   } catch (fallo) {
     if (fallo instanceof SesionTerminada) return;
     mostrarAviso(aviso, `No se guardó: ${fallo.message}`);
@@ -1920,9 +1951,9 @@ async function crearMovimiento(evento) {
 prepararFiltrosCuenta();
 
 $("form-login").addEventListener("submit", iniciarSesion);
-$("form-periodo").addEventListener("submit", consultarIndicadores);
-$("fecha-desde").addEventListener("change", () => consultarIndicadores());
-$("fecha-hasta").addEventListener("change", () => consultarIndicadores());
+$("form-periodo").addEventListener("submit", actualizarPeriodo);
+$("fecha-desde").addEventListener("change", () => actualizarPeriodo());
+$("fecha-hasta").addEventListener("change", () => actualizarPeriodo());
 $("btn-salir").addEventListener("click", () => cerrarSesion(""));
 
 $("btn-ver-password").addEventListener("click", () => {
@@ -1945,6 +1976,9 @@ $("menu").addEventListener("click", (evento) => {
     navegar();
   }
 });
+
+// Gráficas (graficas.js)
+registrarEventosGraficas();
 
 // Movimiento
 $("mov-nuevo").addEventListener("click", abrirMovimiento);

@@ -36,7 +36,7 @@ from app.models import (  # noqa: E402
 )
 from app.seed import PERMISSIONS_DATA, ROLE_PERMISSIONS_MATRIX  # noqa: E402
 
-SALIDA = ROOT / "variables"
+SALIDA = ROOT.parent / "variables"  # variables/ está en la raíz del repositorio
 
 # El segundo capturista de la Empresa A.
 JOSE = ("jose", "José", "jose@actividad7.com", "CAPTURISTA")
@@ -55,7 +55,7 @@ def escribir(nombre, datos):
     SALIDA.mkdir(exist_ok=True)
     ruta = SALIDA / f"{nombre}.json"
     ruta.write_text(json.dumps(datos, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return ruta.relative_to(ROOT)
+    return ruta.relative_to(ROOT.parent)
 
 
 def nombrar_permisos(db):
