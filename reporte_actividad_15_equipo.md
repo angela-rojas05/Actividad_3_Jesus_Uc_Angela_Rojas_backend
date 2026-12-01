@@ -1,10 +1,6 @@
 # Reporte técnico — Actividad 15: Visualización gráfica de información financiera
 
-<!--
-Borrador para exportar a reporte_actividad_15_equipo.pdf (4 a 6 páginas).
-Antes de exportar: completar [GRUPO], pegar las capturas de evidencias/ donde dice «Captura» y
-revisar la sección 6 (aportación de cada integrante).
--->
+<!-- Fuente del PDF reporte_actividad_15_equipo.pdf (mismo contenido, con capturas). -->
 
 ## 1. Portada
 
@@ -14,7 +10,7 @@ revisar la sección 6 (aportación de cada integrante).
 | **Materia** | Fundamentos de Arquitectura de Software y Desarrollo Backend |
 | **Unidad / actividad** | Unidad III, Actividad 4 (Actividad #15) |
 | **Integrantes** | Jesús Omar Uc Domínguez · Ángela Yaritzi Rojas Brito |
-| **Grupo** | [GRUPO] |
+| **Grupo** | B |
 | **Fecha** | 1 de diciembre de 2026 |
 | **Repositorio** | https://github.com/angela-rojas05/Actividad_3_Jesus_Uc_Angela_Rojas_backend (rama `actividad4u3`) |
 
@@ -139,12 +135,10 @@ Detalle completo en `datos_demo.md`; script: `ingresos/scripts/preparar_demo_u3a
 
 ## 6. Trabajo del equipo
 
-<!-- Revisar y ajustar con lo que realmente hizo cada quien. -->
-
 | Integrante | Aportación verificable |
 |---|---|
-| Jesús Omar Uc Domínguez | [query / serie en el backend, gráficas, …] |
-| Ángela Yaritzi Rojas Brito | [datos de demostración, pruebas, documentación, …] |
+| Jesús Omar Uc Domínguez | **Query e integración:** `accountFinancialSeries` y `companyFinancialSeries` (`app/series.py`, `app/schema.py`), validación de permisos y del período; pruebas G01–G10 (`tests/test_unidad3_actividad4.py`); reorganización del repositorio y README. |
+| Ángela Yaritzi Rojas Brito | **Datos y gráficas:** conjunto de visualización con semilla fija (`scripts/datos_graficas.py`, `preparar_demo_u3a4.py`) y `datos_demo.md`; sección Gráficas del dashboard con Chart.js (`dashboard/graficas.js`); capturas y `evidencias.md`; interpretación de las gráficas. |
 
 ## 7. Conclusión
 
