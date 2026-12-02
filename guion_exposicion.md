@@ -11,6 +11,9 @@ El reporte PDF y las capturas son respaldo de la demostración.
 | Jesús | Arquitectura 1 min + demo por cuenta 2 min + cierre 1 min | **4 min** |
 | Ángela | Demo global y noviembre 3 min + validación de datos y acceso 1 min | **4 min** |
 
+Tarjetas para seguir los clics durante la exposición:
+[Jesús](guia_demostracion_jesus.md) · [Ángela](guia_demostracion_angela.md).
+
 ## Preparación antes de pasar al frente
 
 1. Abrir Docker Desktop. Desde `ingresos/`, ejecutar `docker compose up -d` y
